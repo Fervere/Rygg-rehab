@@ -122,10 +122,10 @@
         "name": "Log weight"
       },
       "registrer_ryggsmerte": {
-        "name": "Back pain today"
+        "name": "Lower back today"
       },
       "registrer_hoftesmerte": {
-        "name": "Hip pain today"
+        "name": "Hips today"
       },
       "registrer_stivhet": {
         "name": "Stiffness today"
@@ -194,7 +194,7 @@
         "name": "Weight change 30 days"
       },
       "smerte_snitt_7d": {
-        "name": "Pain average 7 days"
+        "name": "Symptoms average 7 days"
       },
       "okter_denne_uka": {
         "name": "Workouts this week"
@@ -236,10 +236,10 @@
         }
       },
       "ryggsmerte": {
-        "name": "Back pain"
+        "name": "Lower back"
       },
       "hoftesmerte": {
-        "name": "Hip pain"
+        "name": "Hips"
       },
       "stivhet": {
         "name": "Stiffness"

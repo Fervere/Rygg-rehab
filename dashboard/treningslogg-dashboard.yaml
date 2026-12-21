@@ -27,15 +27,20 @@ views:
               - type: entity
                 entity: binary_sensor.treningslogg_sjekk_gjort_i_dag
                 show_state: true
+          - type: markdown
+            text_only: true
+            content: >-
+              Smerte eller ubehag: **0** ingenting · **1–3** lett ubehag ·
+              **4–6** tydelig vondt · **7–10** sterke smerter
           - type: tile
             entity: number.treningslogg_registrer_ryggsmerte
-            name: Ryggsmerte (0–10)
+            name: Korsrygg (0–10)
             features:
               - type: numeric-input
                 style: slider
           - type: tile
             entity: number.treningslogg_registrer_hoftesmerte
-            name: Hoftesmerte (0–10)
+            name: Hofter (0–10)
             features:
               - type: numeric-input
                 style: slider
@@ -269,9 +274,9 @@ views:
             title: Siste 30 dager
             entities:
               - entity: sensor.treningslogg_ryggsmerte
-                name: Rygg
+                name: Korsrygg
               - entity: sensor.treningslogg_hoftesmerte
-                name: Hofte
+                name: Hofter
               - entity: sensor.treningslogg_stivhet
                 name: Stivhet
             period: day

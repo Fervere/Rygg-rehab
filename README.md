@@ -6,7 +6,7 @@ Integrasjonen har disse delene:
 
 - **Tre nivåer med fulle ukeprogram:** hvert nivå har tre økter for rygg, hofte og kjerne, og en fjerde økt for overkropp og kondisjon hvis du velger komplett program.
 - **Daglig mobilitet:** en egen liste, med teller for dager på rad.
-- **Daglig sjekk:** ryggsmerte, hoftesmerte og stivhet på en skala fra 0 til 10.
+- **Daglig sjekk:** smerte eller ubehag i korsrygg og hofter, og stivhet, på en skala fra 0 til 10.
 - **Anbefaling:** sier om du bør fortsette, ta det roligere, gjøre øvelsene tyngre, bytte nivå eller kontakte fysioterapeut.
 - **Vurdering og notat etter hver økt.**
 - **Gåing med og uten vektvest:** gåturer logges i minutter, med ukemål og råd om vestvekt.
@@ -114,7 +114,15 @@ På Wear OS slår du på sensorene i Home Assistant-appen på klokka: **Innstill
 
 ## Daglig sjekk og anbefaling
 
-Registrer ryggsmerte, hoftesmerte og stivhet én gang om dagen, gjerne om morgenen. Anbefalingen følger en vanlig modell for smerteovervåking: litt smerte under og etter trening er greit, så lenge den har gitt seg til neste dag og ikke øker over tid.
+Registrer korsrygg, hofter og stivhet én gang om dagen, gjerne om morgenen. Skalaen gjelder både smerte og ubehag:
+
+| Verdi | Betyr |
+| --- | --- |
+| 0 | Ingenting |
+| 1–3 | Lett ubehag |
+| 4–6 | Tydelig vondt |
+| 7–10 | Sterke smerter |
+ Anbefalingen følger en vanlig modell for smerteovervåking: litt smerte under og etter trening er greit, så lenge den har gitt seg til neste dag og ikke øker over tid.
 
 | Anbefaling | Når |
 | --- | --- |
@@ -138,8 +146,8 @@ Begrunnelsen står i attributtet `begrunnelse` og vises på dashbordet.
 | `select.treningslogg_dagens_okt` | Dagens økt etter ukeplanen. Bytt den for å ta igjen en økt du gikk glipp av. |
 | `select.treningslogg_dagens_vurdering` | Hvordan økta var: for lett, bra (kjente det i musklene), tung men grei, for tung, eller gjorde vondt. |
 | `text.treningslogg_dagens_notat` | Fritt notat om økta. |
-| `number.treningslogg_registrer_ryggsmerte` | Ryggsmerte i dag, 0–10. |
-| `number.treningslogg_registrer_hoftesmerte` | Hoftesmerte i dag, 0–10. |
+| `number.treningslogg_registrer_ryggsmerte` | Smerte eller ubehag i korsryggen i dag, 0–10. |
+| `number.treningslogg_registrer_hoftesmerte` | Smerte eller ubehag i hoftene i dag, 0–10. |
 | `number.treningslogg_registrer_stivhet` | Stivhet i dag, 0–10. |
 | `number.treningslogg_registrer_vekt` | Vekt i kg. |
 | `number.treningslogg_ukemal` | Antall økter du vil gjøre i uka. |
@@ -149,7 +157,7 @@ Begrunnelsen står i attributtet `begrunnelse` og vises på dashbordet.
 | `sensor.treningslogg_ukeplan` | Antall treningsdager. Planen for hver ukedag ligger som attributter. |
 | `sensor.treningslogg_neste_okt` | Neste planlagte økt, og hvilken dag. |
 | `sensor.treningslogg_ryggsmerte`, `_hoftesmerte`, `_stivhet` | Siste verdi, med langtidsstatistikk for grafer. |
-| `sensor.treningslogg_smerte_snitt_7_dager` | Snittet av rygg- og hoftesmerte siste 7 dager. |
+| `sensor.treningslogg_smerte_snitt_7_dager` | Snittet for korsrygg og hofter siste 7 dager. |
 | `sensor.treningslogg_mobilitet_dager_pa_rad` | Dager på rad med fullført mobilitet. |
 | `sensor.treningslogg_okter_denne_uka` / `_okter_totalt` | Antall økter denne uka (mandag–søndag) og totalt. |
 | `sensor.treningslogg_siste_okt` | Når du sist trente, med vurdering og notat som attributter. |

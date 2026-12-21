@@ -122,10 +122,10 @@
         "name": "Registrer vekt"
       },
       "registrer_ryggsmerte": {
-        "name": "Ryggsmerte i dag"
+        "name": "Korsrygg i dag"
       },
       "registrer_hoftesmerte": {
-        "name": "Hoftesmerte i dag"
+        "name": "Hofter i dag"
       },
       "registrer_stivhet": {
         "name": "Stivhet i dag"
@@ -194,7 +194,7 @@
         "name": "Vektendring 30 dager"
       },
       "smerte_snitt_7d": {
-        "name": "Smerte snitt 7 dager"
+        "name": "Plager snitt 7 dager"
       },
       "okter_denne_uka": {
         "name": "Økter denne uka"
@@ -236,10 +236,10 @@
         }
       },
       "ryggsmerte": {
-        "name": "Ryggsmerte"
+        "name": "Korsrygg"
       },
       "hoftesmerte": {
-        "name": "Hoftesmerte"
+        "name": "Hofter"
       },
       "stivhet": {
         "name": "Stivhet"

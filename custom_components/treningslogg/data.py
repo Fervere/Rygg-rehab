@@ -1052,7 +1052,8 @@ class TreningsloggData:
         # 1. Smerter som er høye over tid, eller som øker
         if avg_7 is not None and len(recent_pain) >= 3 and avg_7 >= PAIN_SEE_PHYSIO_AVG:
             return REC_SEE_PHYSIO, (
-                f"Snittsmerten siste 7 dager er {avg_7} av 10. Få en fysioterapeut til å se på det."
+                f"Smerte og ubehag har ligget på {avg_7} av 10 i snitt siste 7 dager. "
+                "Få en fysioterapeut til å se på det."
             )
         older = _mean(self._checkin_values(PAIN_REGIONS, 28, 14))
         if (
@@ -1062,7 +1063,7 @@ class TreningsloggData:
             and avg_7 - older >= PAIN_WORSENING_DELTA
         ):
             return REC_SEE_PHYSIO, (
-                f"Smerten har økt fra {older} for 2–4 uker siden til {avg_7} nå. "
+                f"Smerte og ubehag har økt fra {older} for 2–4 uker siden til {avg_7} nå. "
                 "Få en fysioterapeut til å se på det."
             )
 
@@ -1080,7 +1081,7 @@ class TreningsloggData:
         recent = self._checkin_values(PAIN_REGIONS, 1.5)
         if recent and recent[-1] >= PAIN_EASE_OFF:
             return REC_EASE_OFF, (
-                f"Smerten er {recent[-1]} av 10 nå. Gjør mobilitet og gåtur, og ta en "
+                f"Smerte eller ubehag er {recent[-1]} av 10 nå. Gjør mobilitet og gåtur, og ta en "
                 f"lettere økt eller hvil i dag.{vest}"
             )
         stiffness = self._checkin_values([REGION_STIFFNESS], 1.5)

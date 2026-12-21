@@ -1,8 +1,8 @@
 blueprint:
   name: Treningslogg – påminnelse om daglig sjekk
   description: >-
-    Sender et varsel hvis du ikke har registrert ryggsmerte, hoftesmerte eller
-    stivhet i dag. Daglige målinger gjør anbefalingen i Treningslogg mer treffsikker.
+    Sender et varsel hvis du ikke har registrert korsrygg, hofter eller stivhet
+    i dag. Daglige målinger gjør anbefalingen i Treningslogg mer treffsikker.
   domain: automation
   author: Treningslogg
   source_url: https://github.com/Fervere/Rygg-rehab/blob/main/blueprints/automation/treningslogg/paminnelse_sjekk.yaml
@@ -32,7 +32,7 @@ blueprint:
         text: {}
     melding:
       name: Melding
-      default: Hvordan kjennes ryggen og hofta i dag? Registrer smerte og stivhet.
+      default: Hvordan kjennes korsryggen og hoftene i dag? Registrer ubehag og stivhet.
       selector:
         text:
           multiline: true
