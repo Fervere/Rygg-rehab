@@ -1,0 +1,418 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Treningslogg",
+        "description": "Huk av treningsøkter, og logg vekt og smerte. Velg vekten din hvis du har en som er koblet til Home Assistant, så logges vekten automatisk.",
+        "data": {
+          "start_level": "Startnivå",
+          "program_type": "Programtype",
+          "weight_sensor": "Vektsensor (valgfri)",
+          "steps_sensor": "Skrittsensor (valgfri)",
+          "activity_sensor": "Aktivitetssensor fra klokka (valgfri)"
+        },
+        "data_description": {
+          "start_level": "Velg nivå 2 hvis du allerede er i gang og tåler styrketrening. Du kan bytte nivå når som helst.",
+          "program_type": "Komplett gir en fjerde økt med overkropp og kondisjon. Du kan bytte senere.",
+          "weight_sensor": "Hver ny måling fra denne sensoren blir lagt inn i loggen. Du kan også skrive inn vekten selv.",
+          "steps_sensor": "For eksempel «Steps sensor» eller «Daily steps» fra klokka eller mobilen. Brukes til skritt i dag.",
+          "activity_sensor": "For eksempel «Activity state» fra Wear OS-klokka. Økter du starter på klokka, teller som aktive minutter."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Treningslogg er allerede satt opp."
+    }
+  },
+  "options": {
+    "abort": {
+      "not_loaded": "Treningslogg må være lastet inn for å endre øvelsene. Start Home Assistant på nytt og prøv igjen."
+    },
+    "step": {
+      "init": {
+        "title": "Treningslogg",
+        "description": "Hva vil du gjøre?",
+        "menu_options": {
+          "add_exercise": "Legg til øvelse",
+          "edit_exercise": "Endre øvelse",
+          "remove_exercise": "Fjern øvelser",
+          "training_days": "Velg treningsdager",
+          "sensors": "Velg sensorer (vekt, skritt, klokke)",
+          "reset_exercises": "Gjenopprett standardøvelsene",
+          "finish": "Ferdig"
+        }
+      },
+      "add_exercise": {
+        "title": "Legg til øvelse",
+        "description": "Øvelsen legges sist i økta du velger.",
+        "data": {
+          "program": "Økt",
+          "navn": "Navn",
+          "dose": "Sett og reps",
+          "beskrivelse": "Slik gjør du den"
+        },
+        "data_description": {
+          "dose": "For eksempel «3 × 10 per side» eller «3 × 30 sek».",
+          "beskrivelse": "Kort forklaring av utførelsen. Vises når du trykker på øvelsen i listen."
+        }
+      },
+      "edit_exercise": {
+        "title": "Endre øvelse",
+        "data": {
+          "ovelse": "Øvelse"
+        }
+      },
+      "edit_details": {
+        "title": "Endre øvelse",
+        "description": "Økt: {program}",
+        "data": {
+          "navn": "Navn",
+          "dose": "Sett og reps",
+          "beskrivelse": "Slik gjør du den"
+        }
+      },
+      "remove_exercise": {
+        "title": "Fjern øvelser",
+        "description": "Huk av øvelsene som skal fjernes.",
+        "data": {
+          "ovelser": "Øvelser"
+        }
+      },
+      "reset_exercises": {
+        "title": "Gjenopprett standardøvelsene",
+        "description": "Alle tre øktene settes tilbake til øvelsene fra treningsplanen. Egne øvelser og endringer forsvinner. Loggen over økter, vekt og smerte beholdes."
+      },
+      "training_days": {
+        "title": "Treningsdager",
+        "description": "Øktene går på rundgang over dagene du velger, og fortsetter fra uke til uke. Ukemålet settes til antall dager. De andre dagene er hviledager med mobilitet og gåtur.",
+        "data": {
+          "dager": "Dager"
+        }
+      },
+      "sensors": {
+        "title": "Sensorer",
+        "description": "Tøm et felt for å slutte å bruke sensoren.",
+        "data": {
+          "weight_sensor": "Vektsensor",
+          "steps_sensor": "Skrittsensor",
+          "activity_sensor": "Aktivitetssensor fra klokka"
+        },
+        "data_description": {
+          "weight_sensor": "Hver ny måling legges inn i vektloggen.",
+          "steps_sensor": "Teller skritt i dag. Virker både med dagstellere og tellere som bare øker.",
+          "activity_sensor": "Økter på minst 5 minutter teller som aktive minutter."
+        }
+      }
+    },
+    "error": {
+      "no_days": "Velg minst én dag."
+    }
+  },
+  "entity": {
+    "button": {
+      "fullfor_okt": {
+        "name": "Fullfør økt"
+      },
+      "nullstill_okt": {
+        "name": "Nullstill dagens økt"
+      }
+    },
+    "number": {
+      "registrer_vekt": {
+        "name": "Registrer vekt"
+      },
+      "registrer_ryggsmerte": {
+        "name": "Ryggsmerte i dag"
+      },
+      "registrer_hoftesmerte": {
+        "name": "Hoftesmerte i dag"
+      },
+      "registrer_stivhet": {
+        "name": "Stivhet i dag"
+      },
+      "ukemal": {
+        "name": "Ukemål økter"
+      },
+      "registrer_gatur": {
+        "name": "Registrer gåtur"
+      },
+      "vektvest": {
+        "name": "Vektvest"
+      },
+      "ukemal_gaing": {
+        "name": "Ukemål gåing"
+      }
+    },
+    "select": {
+      "niva": {
+        "name": "Nivå",
+        "state": {
+          "niva_1": "Nivå 1 – nybegynner",
+          "niva_2": "Nivå 2 – videre",
+          "niva_3": "Nivå 3 – viderekommen"
+        }
+      },
+      "programtype": {
+        "name": "Programtype",
+        "state": {
+          "rygg_hofte": "Rygg og hofte",
+          "komplett": "Komplett"
+        }
+      },
+      "dagens_okt_valg": {
+        "name": "Velg dagens økt",
+        "state": {
+          "hvile": "Hviledag",
+          "a": "Økt A",
+          "b": "Økt B",
+          "c": "Økt C",
+          "d": "Økt D",
+          "p": "Pilates"
+        },
+        "state_attributes": {
+          "okt": {
+            "name": "Økt"
+          }
+        }
+      },
+      "vurdering": {
+        "name": "Hvordan var økta",
+        "state": {
+          "for_lett": "For lett – kjente lite",
+          "bra": "Bra – kjente det i musklene",
+          "tung": "Tung, men grei",
+          "for_tung": "For tung",
+          "vondt": "Gjorde vondt i hofte eller rygg"
+        }
+      }
+    },
+    "sensor": {
+      "vekt": {
+        "name": "Vekt"
+      },
+      "vektendring_30d": {
+        "name": "Vektendring 30 dager"
+      },
+      "smerte_snitt_7d": {
+        "name": "Smerte snitt 7 dager"
+      },
+      "okter_denne_uka": {
+        "name": "Økter denne uka"
+      },
+      "okter_totalt": {
+        "name": "Økter totalt"
+      },
+      "siste_okt": {
+        "name": "Siste økt",
+        "state_attributes": {
+          "vurdering": {
+            "name": "Vurdering",
+            "state": {
+              "for_lett": "For lett – kjente lite",
+              "bra": "Bra – kjente det i musklene",
+              "tung": "Tung, men grei",
+              "for_tung": "For tung",
+              "vondt": "Gjorde vondt i hofte eller rygg"
+            }
+          },
+          "notat": {
+            "name": "Notat"
+          }
+        }
+      },
+      "neste_okt": {
+        "name": "Neste økt",
+        "state": {
+          "okt_a": "Økt A",
+          "okt_b": "Økt B",
+          "okt_c": "Økt C",
+          "okt_d": "Økt D",
+          "okt_p": "Pilates"
+        },
+        "state_attributes": {
+          "dag": {
+            "name": "Dag"
+          }
+        }
+      },
+      "ryggsmerte": {
+        "name": "Ryggsmerte"
+      },
+      "hoftesmerte": {
+        "name": "Hoftesmerte"
+      },
+      "stivhet": {
+        "name": "Stivhet"
+      },
+      "mobilitet_dager_pa_rad": {
+        "name": "Mobilitet dager på rad"
+      },
+      "anbefaling": {
+        "name": "Anbefaling",
+        "state": {
+          "kontakt_fysio": "Kontakt fysioterapeut",
+          "ned_et_niva": "Gå ned et nivå",
+          "ta_det_rolig": "Ta det roligere i dag",
+          "klar_for_neste_niva": "Klar for neste nivå",
+          "gjor_tyngre": "Gjør øvelsene tyngre",
+          "fortsett": "Fortsett som nå"
+        },
+        "state_attributes": {
+          "begrunnelse": {
+            "name": "Begrunnelse"
+          }
+        }
+      },
+      "ukeplan": {
+        "name": "Ukeplan"
+      },
+      "gaing_denne_uka": {
+        "name": "Gåing denne uka",
+        "state_attributes": {
+          "turer": {
+            "name": "Turer"
+          },
+          "turer_med_vest": {
+            "name": "Turer med vest"
+          },
+          "ukemal_min": {
+            "name": "Ukemål (min)"
+          },
+          "vest_start_kg": {
+            "name": "Anbefalt startvekt vest (kg)"
+          },
+          "vest_maks_kg": {
+            "name": "Forsiktig maks vest (kg)"
+          }
+        }
+      },
+      "aktive_minutter_uka": {
+        "name": "Aktive minutter denne uka"
+      },
+      "siste_gatur": {
+        "name": "Siste gåtur",
+        "state_attributes": {
+          "minutter": {
+            "name": "Minutter"
+          },
+          "vest_kg": {
+            "name": "Vest (kg)"
+          }
+        }
+      },
+      "skritt_i_dag": {
+        "name": "Skritt i dag"
+      },
+      "skritt_snitt_7d": {
+        "name": "Skritt snitt 7 dager"
+      }
+    },
+    "todo": {
+      "dagens_okt": {
+        "name": "Dagens økt"
+      },
+      "daglig_mobilitet": {
+        "name": "Daglig mobilitet"
+      }
+    },
+    "text": {
+      "notat": {
+        "name": "Notat om økta"
+      }
+    },
+    "binary_sensor": {
+      "ukemal_nadd": {
+        "name": "Ukemål nådd"
+      },
+      "sjekk_i_dag": {
+        "name": "Sjekk gjort i dag"
+      },
+      "gamal_nadd": {
+        "name": "Gåmål nådd"
+      }
+    },
+    "switch": {
+      "pilates": {
+        "name": "Pilates i rundgangen"
+      }
+    }
+  },
+  "exceptions": {
+    "already_logged": {
+      "message": "Dagens økt er allerede registrert. Trykk «Nullstill dagens økt» hvis du vil angre."
+    },
+    "unknown_exercise": {
+      "message": "Fant ikke øvelsen {key} i dagens økt."
+    },
+    "unknown_rating": {
+      "message": "Ukjent vurdering: {rating}."
+    },
+    "unknown_program": {
+      "message": "Ukjent økt: {program}."
+    },
+    "missing_name": {
+      "message": "Øvelsen må ha et navn."
+    },
+    "unknown_level": {
+      "message": "Ukjent nivå: {level}."
+    },
+    "unknown_session": {
+      "message": "Ukjent økt: {session}."
+    },
+    "rest_day": {
+      "message": "I dag er en hviledag. Velg en økt under «Dagens økt» hvis du vil trene."
+    },
+    "no_training_days": {
+      "message": "Velg minst én treningsdag."
+    },
+    "unknown_program_type": {
+      "message": "Ukjent programtype: {program_type}."
+    }
+  },
+  "selector": {
+    "program": {
+      "options": {
+        "niva_1_a": "Nivå 1 – økt A",
+        "niva_1_b": "Nivå 1 – økt B",
+        "niva_1_c": "Nivå 1 – økt C",
+        "niva_1_d": "Nivå 1 – økt D",
+        "niva_1_p": "Nivå 1 – pilates",
+        "niva_2_a": "Nivå 2 – økt A",
+        "niva_2_b": "Nivå 2 – økt B",
+        "niva_2_c": "Nivå 2 – økt C",
+        "niva_2_d": "Nivå 2 – økt D",
+        "niva_2_p": "Nivå 2 – pilates",
+        "niva_3_a": "Nivå 3 – økt A",
+        "niva_3_b": "Nivå 3 – økt B",
+        "niva_3_c": "Nivå 3 – økt C",
+        "niva_3_d": "Nivå 3 – økt D",
+        "niva_3_p": "Nivå 3 – pilates",
+        "mobilitet": "Daglig mobilitet"
+      }
+    },
+    "level": {
+      "options": {
+        "niva_1": "Nivå 1 – nybegynner, rolig start",
+        "niva_2": "Nivå 2 – videre, styrke",
+        "niva_3": "Nivå 3 – viderekommen, robust"
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Mandag",
+        "tue": "Tirsdag",
+        "wed": "Onsdag",
+        "thu": "Torsdag",
+        "fri": "Fredag",
+        "sat": "Lørdag",
+        "sun": "Søndag"
+      }
+    },
+    "program_type": {
+      "options": {
+        "rygg_hofte": "Rygg og hofte (økt A–C)",
+        "komplett": "Komplett (økt A–D med overkropp og kondisjon)"
+      }
+    }
+  }
+}

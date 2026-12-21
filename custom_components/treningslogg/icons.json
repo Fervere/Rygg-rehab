@@ -1,0 +1,157 @@
+{
+  "entity": {
+    "button": {
+      "fullfor_okt": {
+        "default": "mdi:check-circle-outline"
+      },
+      "nullstill_okt": {
+        "default": "mdi:restore"
+      }
+    },
+    "number": {
+      "registrer_vekt": {
+        "default": "mdi:scale-bathroom"
+      },
+      "registrer_ryggsmerte": {
+        "default": "mdi:human-handsdown"
+      },
+      "registrer_hoftesmerte": {
+        "default": "mdi:human-male"
+      },
+      "registrer_stivhet": {
+        "default": "mdi:human-cane"
+      },
+      "ukemal": {
+        "default": "mdi:target"
+      },
+      "registrer_gatur": {
+        "default": "mdi:walk"
+      },
+      "vektvest": {
+        "default": "mdi:weight-kilogram"
+      },
+      "ukemal_gaing": {
+        "default": "mdi:target"
+      }
+    },
+    "select": {
+      "vurdering": {
+        "default": "mdi:emoticon-happy-outline"
+      },
+      "niva": {
+        "default": "mdi:stairs-up"
+      },
+      "dagens_okt_valg": {
+        "default": "mdi:dumbbell",
+        "state": {
+          "hvile": "mdi:sofa-outline"
+        }
+      },
+      "programtype": {
+        "default": "mdi:format-list-checks",
+        "state": {
+          "komplett": "mdi:human-handsup"
+        }
+      }
+    },
+    "sensor": {
+      "vekt": {
+        "default": "mdi:scale-bathroom"
+      },
+      "vektendring_30d": {
+        "default": "mdi:trending-up"
+      },
+      "smerte_snitt_7d": {
+        "default": "mdi:chart-line"
+      },
+      "okter_denne_uka": {
+        "default": "mdi:calendar-week"
+      },
+      "okter_totalt": {
+        "default": "mdi:counter"
+      },
+      "siste_okt": {
+        "default": "mdi:history"
+      },
+      "neste_okt": {
+        "default": "mdi:dumbbell"
+      },
+      "ryggsmerte": {
+        "default": "mdi:human-handsdown"
+      },
+      "hoftesmerte": {
+        "default": "mdi:human-male"
+      },
+      "stivhet": {
+        "default": "mdi:human-cane"
+      },
+      "anbefaling": {
+        "default": "mdi:lightbulb-on-outline",
+        "state": {
+          "kontakt_fysio": "mdi:doctor",
+          "ta_det_rolig": "mdi:sofa-outline",
+          "gjor_tyngre": "mdi:arm-flex",
+          "fortsett": "mdi:check-circle-outline",
+          "klar_for_neste_niva": "mdi:stairs-up",
+          "ned_et_niva": "mdi:stairs-down"
+        }
+      },
+      "mobilitet_dager_pa_rad": {
+        "default": "mdi:fire"
+      },
+      "ukeplan": {
+        "default": "mdi:calendar-week"
+      },
+      "gaing_denne_uka": {
+        "default": "mdi:walk"
+      },
+      "aktive_minutter_uka": {
+        "default": "mdi:run"
+      },
+      "siste_gatur": {
+        "default": "mdi:history"
+      },
+      "skritt_i_dag": {
+        "default": "mdi:shoe-print"
+      },
+      "skritt_snitt_7d": {
+        "default": "mdi:shoe-print"
+      }
+    },
+    "todo": {
+      "dagens_okt": {
+        "default": "mdi:clipboard-check-outline"
+      },
+      "daglig_mobilitet": {
+        "default": "mdi:yoga"
+      }
+    },
+    "text": {
+      "notat": {
+        "default": "mdi:note-edit-outline"
+      }
+    },
+    "binary_sensor": {
+      "ukemal_nadd": {
+        "default": "mdi:target",
+        "state": {
+          "on": "mdi:trophy-outline"
+        }
+      },
+      "sjekk_i_dag": {
+        "default": "mdi:clipboard-pulse-outline"
+      },
+      "gamal_nadd": {
+        "default": "mdi:walk",
+        "state": {
+          "on": "mdi:trophy-outline"
+        }
+      }
+    },
+    "switch": {
+      "pilates": {
+        "default": "mdi:yoga"
+      }
+    }
+  }
+}

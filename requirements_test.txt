@@ -1,0 +1,4 @@
+pytest-homeassistant-custom-component==0.13.375
+# Låst fordi nyere habluetooth ikke passer med Home Assistant 2026.10 i testpakken
+habluetooth==7.1.2
+ruff

@@ -1,0 +1,86 @@
+blueprint:
+  name: Treningslogg – påminnelse om øvelser
+  description: >-
+    Sender et varsel på valgt tidspunkt hvis det fortsatt er øvelser igjen på en
+    Treningslogg-liste. Lag én automasjon for «Dagens økt» og én for «Daglig
+    mobilitet» hvis du vil ha påminnelse om begge.
+  domain: automation
+  author: Treningslogg
+  source_url: https://github.com/Fervere/Rygg-rehab/blob/main/blueprints/automation/treningslogg/paminnelse_liste.yaml
+  homeassistant:
+    min_version: "2026.10.0"
+  input:
+    liste:
+      name: Liste
+      description: Dagens økt eller Daglig mobilitet.
+      selector:
+        entity:
+          domain: todo
+          integration: treningslogg
+    varsel_til:
+      name: Send varsel til
+      description: For eksempel mobilen din.
+      selector:
+        entity:
+          domain: notify
+    tidspunkt:
+      name: Tidspunkt
+      default: "18:00:00"
+      selector:
+        time: {}
+    dager:
+      name: Dager
+      default: [mon, tue, wed, thu, fri, sat, sun]
+      selector:
+        select:
+          multiple: true
+          mode: list
+          options:
+            - label: Mandag
+              value: mon
+            - label: Tirsdag
+              value: tue
+            - label: Onsdag
+              value: wed
+            - label: Torsdag
+              value: thu
+            - label: Fredag
+              value: fri
+            - label: Lørdag
+              value: sat
+            - label: Søndag
+              value: sun
+    tittel:
+      name: Tittel
+      default: Treningslogg
+      selector:
+        text: {}
+    melding:
+      name: Melding
+      default: Du har øvelser igjen på listen i dag.
+      selector:
+        text:
+          multiline: true
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input tidspunkt
+
+conditions:
+  - condition: time
+    weekday: !input dager
+  - condition: not
+    conditions:
+      - condition: todo.all_completed
+        target:
+          entity_id: !input liste
+
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: !input varsel_til
+    data:
+      title: !input tittel
+      message: !input melding

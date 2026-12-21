@@ -1,0 +1,336 @@
+# Dashbord for Treningslogg.
+# Bruk: Innstillinger → Dashbord → Legg til dashbord → «Nytt dashbord fra bunnen av».
+# Åpne det, trykk blyanten → ⋮ → «Rå konfigurasjonsredigering», og lim inn alt under.
+title: Trening
+views:
+  - title: I dag
+    path: i-dag
+    icon: mdi:dumbbell
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Anbefaling
+            icon: mdi:lightbulb-on-outline
+          - type: markdown
+            content: >-
+              **{{ state_translated('sensor.treningslogg_anbefaling') }}**
+
+
+              {{ state_attr('sensor.treningslogg_anbefaling', 'begrunnelse') }}
+          - type: heading
+            heading: Daglig sjekk
+            heading_style: subtitle
+            badges:
+              - type: entity
+                entity: binary_sensor.treningslogg_sjekk_gjort_i_dag
+                show_state: true
+          - type: tile
+            entity: number.treningslogg_registrer_ryggsmerte
+            name: Ryggsmerte (0–10)
+            features:
+              - type: numeric-input
+                style: slider
+          - type: tile
+            entity: number.treningslogg_registrer_hoftesmerte
+            name: Hoftesmerte (0–10)
+            features:
+              - type: numeric-input
+                style: slider
+          - type: tile
+            entity: number.treningslogg_registrer_stivhet
+            name: Stivhet (0–10)
+            features:
+              - type: numeric-input
+                style: slider
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Dagens økt
+            icon: mdi:clipboard-check-outline
+            badges:
+              - type: entity
+                entity: sensor.treningslogg_neste_okt
+                show_state: true
+          - type: tile
+            entity: select.treningslogg_dagens_okt
+            name: Økt i dag
+            state_content:
+              - okt
+            features:
+              - type: select-options
+          - type: todo-list
+            entity: todo.treningslogg_dagens_okt
+            hide_create: false
+            hide_completed: false
+          - type: tile
+            entity: button.treningslogg_fullfor_okt
+            name: Fullfør økt
+            icon: mdi:check-circle-outline
+            color: green
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.treningslogg_fullfor_okt
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: button.treningslogg_nullstill_dagens_okt
+            name: Nullstill
+            icon: mdi:restore
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.treningslogg_nullstill_dagens_okt
+              confirmation:
+                text: Fjerne alle haker i dag og angre dagens økt?
+            grid_options:
+              columns: 6
+          - type: heading
+            heading: Hvordan var økta?
+            heading_style: subtitle
+          - type: tile
+            entity: select.treningslogg_dagens_vurdering
+            name: Vurdering
+            features:
+              - type: select-options
+          - type: entities
+            entities:
+              - entity: text.treningslogg_dagens_notat
+                name: Notat
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Gåing
+            icon: mdi:walk
+            badges:
+              - type: entity
+                entity: binary_sensor.treningslogg_gamal_nadd
+                show_state: true
+          - type: tile
+            entity: number.treningslogg_vektvest
+            name: Vektvest (0 = uten)
+            features:
+              - type: numeric-input
+                style: buttons
+          - type: entities
+            entities:
+              - entity: number.treningslogg_registrer_gatur
+                name: Registrer gåtur (min)
+          - type: tile
+            entity: sensor.treningslogg_gaing_denne_uka
+            name: Gått denne uka
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.treningslogg_aktive_minutter_denne_uka
+            name: Aktive minutter
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.treningslogg_skritt_i_dag
+            name: Skritt i dag
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.treningslogg_skritt_snitt_7_dager
+            name: Snitt 7 dager
+            grid_options:
+              columns: 6
+          - type: markdown
+            content: >-
+              {% set w = 'sensor.treningslogg_gaing_denne_uka' %}
+              {% if state_attr(w, 'vest_start_kg') is not none %}Vektvest: start med
+              rundt **{{ state_attr(w, 'vest_start_kg') }} kg**, og gå ikke over
+              **{{ state_attr(w, 'vest_maks_kg') }} kg** før ryggen har tålt det i
+              flere uker.{% else %}Registrer vekten din for å få råd om vektvest.{% endif %}
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Daglig mobilitet
+            icon: mdi:yoga
+            badges:
+              - type: entity
+                entity: sensor.treningslogg_mobilitet_dager_pa_rad
+                show_state: true
+          - type: todo-list
+            entity: todo.treningslogg_daglig_mobilitet
+            hide_create: false
+            hide_completed: false
+
+  - title: Plan og fremgang
+    path: fremgang
+    icon: mdi:chart-line
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Ukeplan
+            icon: mdi:calendar-week
+          - type: tile
+            entity: select.treningslogg_niva
+            name: Nivå
+            features:
+              - type: select-options
+          - type: tile
+            entity: select.treningslogg_programtype
+            name: Programtype
+            features:
+              - type: select-options
+          - type: tile
+            entity: switch.treningslogg_pilates
+            name: Pilates i rundgangen
+          - type: markdown
+            content: >-
+              | Dag | Plan |
+
+              |---|---|
+
+              {% for d in ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'] -%}
+
+              | {{ d | capitalize }} | {{ state_attr('sensor.treningslogg_ukeplan', d) }} |
+
+              {% endfor %}
+          - type: tile
+            entity: number.treningslogg_ukemal
+            name: Ukemål
+            features:
+              - type: numeric-input
+                style: buttons
+          - type: tile
+            entity: sensor.treningslogg_okter_denne_uka
+            name: Økter denne uka
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.treningslogg_ukemal_nadd
+            name: Ukemål nådd
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.treningslogg_okter_totalt
+            name: Totalt
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.treningslogg_siste_okt
+            name: Siste økt
+            grid_options:
+              columns: 6
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Vekt
+            icon: mdi:scale-bathroom
+          - type: entities
+            entities:
+              - entity: number.treningslogg_registrer_vekt
+                name: Vekt (kg)
+          - type: tile
+            entity: sensor.treningslogg_vekt
+            name: Vekt
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.treningslogg_vektendring_30_dager
+            name: Endring 30 d
+            grid_options:
+              columns: 6
+          - type: statistics-graph
+            title: Vekt siste 90 dager
+            entities:
+              - entity: sensor.treningslogg_vekt
+                name: Vekt
+            period: day
+            days_to_show: 90
+            stat_types:
+              - mean
+            chart_type: line
+            grid_options:
+              columns: full
+              rows: 5
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Smerte og stivhet
+            icon: mdi:chart-line
+          - type: statistics-graph
+            title: Siste 30 dager
+            entities:
+              - entity: sensor.treningslogg_ryggsmerte
+                name: Rygg
+              - entity: sensor.treningslogg_hoftesmerte
+                name: Hofte
+              - entity: sensor.treningslogg_stivhet
+                name: Stivhet
+            period: day
+            days_to_show: 30
+            stat_types:
+              - mean
+            chart_type: line
+            min_y_axis: 0
+            max_y_axis: 10
+            grid_options:
+              columns: full
+              rows: 5
+          - type: statistics-graph
+            title: Skritt per dag
+            entities:
+              - entity: sensor.treningslogg_skritt_i_dag
+                name: Skritt
+            period: day
+            days_to_show: 30
+            stat_types:
+              - change
+            chart_type: bar
+            grid_options:
+              columns: full
+              rows: 4
+          - type: statistics-graph
+            title: Gåing per uke (min)
+            entities:
+              - entity: sensor.treningslogg_gaing_denne_uka
+                name: Gåing
+            period: week
+            days_to_show: 84
+            stat_types:
+              - max
+            chart_type: bar
+            grid_options:
+              columns: full
+              rows: 4
+          - type: statistics-graph
+            title: Økter per uke
+            entities:
+              - entity: sensor.treningslogg_okter_denne_uka
+                name: Økter
+            period: week
+            days_to_show: 84
+            stat_types:
+              - max
+            chart_type: bar
+            grid_options:
+              columns: full
+              rows: 4
+          - type: logbook
+            title: Dagbok (siste 10 dager)
+            hours_to_show: 240
+            target:
+              entity_id:
+                - select.treningslogg_dagens_vurdering
+                - text.treningslogg_dagens_notat
+                - sensor.treningslogg_siste_okt
+                - sensor.treningslogg_anbefaling
+            grid_options:
+              columns: full

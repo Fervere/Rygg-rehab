@@ -1,0 +1,57 @@
+blueprint:
+  name: Treningslogg – påminnelse om daglig sjekk
+  description: >-
+    Sender et varsel hvis du ikke har registrert ryggsmerte, hoftesmerte eller
+    stivhet i dag. Daglige målinger gjør anbefalingen i Treningslogg mer treffsikker.
+  domain: automation
+  author: Treningslogg
+  source_url: https://github.com/Fervere/Rygg-rehab/blob/main/blueprints/automation/treningslogg/paminnelse_sjekk.yaml
+  homeassistant:
+    min_version: "2026.10.0"
+  input:
+    sjekk_sensor:
+      name: Sensoren «Sjekk gjort i dag»
+      selector:
+        entity:
+          domain: binary_sensor
+          integration: treningslogg
+    varsel_til:
+      name: Send varsel til
+      selector:
+        entity:
+          domain: notify
+    tidspunkt:
+      name: Tidspunkt
+      default: "09:00:00"
+      selector:
+        time: {}
+    tittel:
+      name: Tittel
+      default: Treningslogg
+      selector:
+        text: {}
+    melding:
+      name: Melding
+      default: Hvordan kjennes ryggen og hofta i dag? Registrer smerte og stivhet.
+      selector:
+        text:
+          multiline: true
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input tidspunkt
+
+conditions:
+  - condition: state
+    entity_id: !input sjekk_sensor
+    state: "off"
+
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: !input varsel_til
+    data:
+      title: !input tittel
+      message: !input melding

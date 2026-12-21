@@ -1,0 +1,418 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Training log",
+        "description": "Check off workouts, and log weight and pain. Pick your scale if it is connected to Home Assistant, and your weight is logged automatically.",
+        "data": {
+          "start_level": "Start level",
+          "program_type": "Program type",
+          "weight_sensor": "Weight sensor (optional)",
+          "steps_sensor": "Steps sensor (optional)",
+          "activity_sensor": "Activity sensor from watch (optional)"
+        },
+        "data_description": {
+          "start_level": "Choose level 2 if you are already training and tolerate strength work. You can switch level at any time.",
+          "program_type": "Complete adds a fourth workout with upper body and cardio. You can switch later.",
+          "weight_sensor": "Every new reading from this sensor is added to the log. You can also enter your weight by hand.",
+          "steps_sensor": "For example \"Steps sensor\" or \"Daily steps\" from your watch or phone. Used for steps today.",
+          "activity_sensor": "For example \"Activity state\" from a Wear OS watch. Workouts started on the watch count as active minutes."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Training log is already set up."
+    }
+  },
+  "options": {
+    "abort": {
+      "not_loaded": "Training log must be loaded to edit exercises. Restart Home Assistant and try again."
+    },
+    "step": {
+      "init": {
+        "title": "Training log",
+        "description": "What do you want to do?",
+        "menu_options": {
+          "add_exercise": "Add exercise",
+          "edit_exercise": "Edit exercise",
+          "remove_exercise": "Remove exercises",
+          "training_days": "Choose training days",
+          "sensors": "Choose sensors (weight, steps, watch)",
+          "reset_exercises": "Restore default exercises",
+          "finish": "Done"
+        }
+      },
+      "add_exercise": {
+        "title": "Add exercise",
+        "description": "The exercise is added last in the workout you choose.",
+        "data": {
+          "program": "Workout",
+          "navn": "Name",
+          "dose": "Sets and reps",
+          "beskrivelse": "How to do it"
+        },
+        "data_description": {
+          "dose": "For example \"3 × 10 per side\" or \"3 × 30 sec\".",
+          "beskrivelse": "Short description of the technique. Shown when you tap the exercise in the list."
+        }
+      },
+      "edit_exercise": {
+        "title": "Edit exercise",
+        "data": {
+          "ovelse": "Exercise"
+        }
+      },
+      "edit_details": {
+        "title": "Edit exercise",
+        "description": "Workout: {program}",
+        "data": {
+          "navn": "Name",
+          "dose": "Sets and reps",
+          "beskrivelse": "How to do it"
+        }
+      },
+      "remove_exercise": {
+        "title": "Remove exercises",
+        "description": "Select the exercises to remove.",
+        "data": {
+          "ovelser": "Exercises"
+        }
+      },
+      "reset_exercises": {
+        "title": "Restore default exercises",
+        "description": "All three workouts go back to the exercises from the training plan. Your own exercises and changes are lost. The log of workouts, weight and pain is kept."
+      },
+      "training_days": {
+        "title": "Training days",
+        "description": "Workouts rotate over the days you choose and continue from week to week. The weekly goal is set to the number of days. Other days are rest days with mobility and walking.",
+        "data": {
+          "dager": "Days"
+        }
+      },
+      "sensors": {
+        "title": "Sensors",
+        "description": "Clear a field to stop using the sensor.",
+        "data": {
+          "weight_sensor": "Weight sensor",
+          "steps_sensor": "Steps sensor",
+          "activity_sensor": "Activity sensor from watch"
+        },
+        "data_description": {
+          "weight_sensor": "Every new reading is added to the weight log.",
+          "steps_sensor": "Counts steps today. Works with daily counters and counters that only increase.",
+          "activity_sensor": "Workouts of at least 5 minutes count as active minutes."
+        }
+      }
+    },
+    "error": {
+      "no_days": "Choose at least one day."
+    }
+  },
+  "entity": {
+    "button": {
+      "fullfor_okt": {
+        "name": "Complete workout"
+      },
+      "nullstill_okt": {
+        "name": "Reset today's workout"
+      }
+    },
+    "number": {
+      "registrer_vekt": {
+        "name": "Log weight"
+      },
+      "registrer_ryggsmerte": {
+        "name": "Back pain today"
+      },
+      "registrer_hoftesmerte": {
+        "name": "Hip pain today"
+      },
+      "registrer_stivhet": {
+        "name": "Stiffness today"
+      },
+      "ukemal": {
+        "name": "Weekly workout goal"
+      },
+      "registrer_gatur": {
+        "name": "Log walk"
+      },
+      "vektvest": {
+        "name": "Weighted vest"
+      },
+      "ukemal_gaing": {
+        "name": "Weekly walking goal"
+      }
+    },
+    "select": {
+      "niva": {
+        "name": "Level",
+        "state": {
+          "niva_1": "Level 1 – beginner",
+          "niva_2": "Level 2 – intermediate",
+          "niva_3": "Level 3 – advanced"
+        }
+      },
+      "programtype": {
+        "name": "Program type",
+        "state": {
+          "rygg_hofte": "Back and hip",
+          "komplett": "Complete"
+        }
+      },
+      "dagens_okt_valg": {
+        "name": "Choose today's workout",
+        "state": {
+          "hvile": "Rest day",
+          "a": "Workout A",
+          "b": "Workout B",
+          "c": "Workout C",
+          "d": "Workout D",
+          "p": "Pilates"
+        },
+        "state_attributes": {
+          "okt": {
+            "name": "Workout"
+          }
+        }
+      },
+      "vurdering": {
+        "name": "How was the workout",
+        "state": {
+          "for_lett": "Too easy – felt little",
+          "bra": "Good – felt it in the muscles",
+          "tung": "Hard but fine",
+          "for_tung": "Too hard",
+          "vondt": "Hurt in hip or back"
+        }
+      }
+    },
+    "sensor": {
+      "vekt": {
+        "name": "Weight"
+      },
+      "vektendring_30d": {
+        "name": "Weight change 30 days"
+      },
+      "smerte_snitt_7d": {
+        "name": "Pain average 7 days"
+      },
+      "okter_denne_uka": {
+        "name": "Workouts this week"
+      },
+      "okter_totalt": {
+        "name": "Workouts total"
+      },
+      "siste_okt": {
+        "name": "Last workout",
+        "state_attributes": {
+          "vurdering": {
+            "name": "Rating",
+            "state": {
+              "for_lett": "Too easy – felt little",
+              "bra": "Good – felt it in the muscles",
+              "tung": "Hard but fine",
+              "for_tung": "Too hard",
+              "vondt": "Hurt in hip or back"
+            }
+          },
+          "notat": {
+            "name": "Note"
+          }
+        }
+      },
+      "neste_okt": {
+        "name": "Next workout",
+        "state": {
+          "okt_a": "Workout A",
+          "okt_b": "Workout B",
+          "okt_c": "Workout C",
+          "okt_d": "Workout D",
+          "okt_p": "Pilates"
+        },
+        "state_attributes": {
+          "dag": {
+            "name": "Day"
+          }
+        }
+      },
+      "ryggsmerte": {
+        "name": "Back pain"
+      },
+      "hoftesmerte": {
+        "name": "Hip pain"
+      },
+      "stivhet": {
+        "name": "Stiffness"
+      },
+      "mobilitet_dager_pa_rad": {
+        "name": "Mobility streak"
+      },
+      "anbefaling": {
+        "name": "Recommendation",
+        "state": {
+          "kontakt_fysio": "See a physiotherapist",
+          "ned_et_niva": "Step down a level",
+          "ta_det_rolig": "Take it easier today",
+          "klar_for_neste_niva": "Ready for next level",
+          "gjor_tyngre": "Make exercises harder",
+          "fortsett": "Keep going"
+        },
+        "state_attributes": {
+          "begrunnelse": {
+            "name": "Reason"
+          }
+        }
+      },
+      "ukeplan": {
+        "name": "Week plan"
+      },
+      "gaing_denne_uka": {
+        "name": "Walking this week",
+        "state_attributes": {
+          "turer": {
+            "name": "Walks"
+          },
+          "turer_med_vest": {
+            "name": "Walks with vest"
+          },
+          "ukemal_min": {
+            "name": "Weekly goal (min)"
+          },
+          "vest_start_kg": {
+            "name": "Suggested starting vest weight (kg)"
+          },
+          "vest_maks_kg": {
+            "name": "Cautious max vest (kg)"
+          }
+        }
+      },
+      "aktive_minutter_uka": {
+        "name": "Active minutes this week"
+      },
+      "siste_gatur": {
+        "name": "Last walk",
+        "state_attributes": {
+          "minutter": {
+            "name": "Minutes"
+          },
+          "vest_kg": {
+            "name": "Vest (kg)"
+          }
+        }
+      },
+      "skritt_i_dag": {
+        "name": "Steps today"
+      },
+      "skritt_snitt_7d": {
+        "name": "Steps average 7 days"
+      }
+    },
+    "todo": {
+      "dagens_okt": {
+        "name": "Today's workout"
+      },
+      "daglig_mobilitet": {
+        "name": "Daily mobility"
+      }
+    },
+    "text": {
+      "notat": {
+        "name": "Workout note"
+      }
+    },
+    "binary_sensor": {
+      "ukemal_nadd": {
+        "name": "Weekly goal reached"
+      },
+      "sjekk_i_dag": {
+        "name": "Check-in done today"
+      },
+      "gamal_nadd": {
+        "name": "Walking goal reached"
+      }
+    },
+    "switch": {
+      "pilates": {
+        "name": "Pilates in rotation"
+      }
+    }
+  },
+  "exceptions": {
+    "already_logged": {
+      "message": "Today's workout is already logged. Press \"Reset today's workout\" to undo."
+    },
+    "unknown_exercise": {
+      "message": "Exercise {key} is not in today's workout."
+    },
+    "unknown_rating": {
+      "message": "Unknown rating: {rating}."
+    },
+    "unknown_program": {
+      "message": "Unknown workout: {program}."
+    },
+    "missing_name": {
+      "message": "The exercise needs a name."
+    },
+    "unknown_level": {
+      "message": "Unknown level: {level}."
+    },
+    "unknown_session": {
+      "message": "Unknown workout: {session}."
+    },
+    "rest_day": {
+      "message": "Today is a rest day. Choose a workout under \"Today's workout\" if you want to train."
+    },
+    "no_training_days": {
+      "message": "Choose at least one training day."
+    },
+    "unknown_program_type": {
+      "message": "Unknown program type: {program_type}."
+    }
+  },
+  "selector": {
+    "program": {
+      "options": {
+        "niva_1_a": "Level 1 – workout A",
+        "niva_1_b": "Level 1 – workout B",
+        "niva_1_c": "Level 1 – workout C",
+        "niva_1_d": "Level 1 – workout D",
+        "niva_1_p": "Level 1 – pilates",
+        "niva_2_a": "Level 2 – workout A",
+        "niva_2_b": "Level 2 – workout B",
+        "niva_2_c": "Level 2 – workout C",
+        "niva_2_d": "Level 2 – workout D",
+        "niva_2_p": "Level 2 – pilates",
+        "niva_3_a": "Level 3 – workout A",
+        "niva_3_b": "Level 3 – workout B",
+        "niva_3_c": "Level 3 – workout C",
+        "niva_3_d": "Level 3 – workout D",
+        "niva_3_p": "Level 3 – pilates",
+        "mobilitet": "Daily mobility"
+      }
+    },
+    "level": {
+      "options": {
+        "niva_1": "Level 1 – beginner, easy start",
+        "niva_2": "Level 2 – intermediate, strength",
+        "niva_3": "Level 3 – advanced, robust"
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
+    },
+    "program_type": {
+      "options": {
+        "rygg_hofte": "Back and hip (workouts A–C)",
+        "komplett": "Complete (workouts A–D with upper body and cardio)"
+      }
+    }
+  }
+}
