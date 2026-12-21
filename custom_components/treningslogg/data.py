@@ -113,6 +113,9 @@ LOG_REQUIRED = {
 SAVE_DELAY = 2
 MAX_LOG_ENTRIES = 3000
 
+# Faller en løpende skritteller mindre enn dette, er det støy og ikke en ny start.
+STEPS_NOISE_SHARE = 0.1
+
 # Grenser for anbefalingen. Bygger på smerteovervåkingsmodellen: litt smerte
 # under og etter trening er greit så lenge den gir seg til neste dag og ikke
 # øker over tid.
@@ -180,6 +183,8 @@ class TreningsloggData:
         self.activities: list[dict[str, Any]] = []
         self.steps_days: dict[str, int] = {}
         self._steps_last: float | None = None
+        self._steps_day: str | None = None  # dagen siste verdi kom
+        self._steps_daily: bool = False
         self._exercise_start: str | None = None
         # Mandagen rotasjonen av øktene regnes fra
         self.plan_start: str = _monday(dt_util.now().date()).isoformat()
@@ -213,6 +218,7 @@ class TreningsloggData:
             self.activities = list(stored.get("activities", []))
             self.steps_days = dict(stored.get("steps_days", {}))
             self._steps_last = stored.get("steps_last")
+            self._steps_day = stored.get("steps_day")
             self._exercise_start = stored.get("exercise_start")
             if stored.get("program_type") in PROGRAM_TYPES:
                 self.program_type = stored["program_type"]
@@ -260,6 +266,7 @@ class TreningsloggData:
             "activities": self.activities[-MAX_LOG_ENTRIES:],
             "steps_days": dict(sorted(self.steps_days.items())[-120:]),
             "steps_last": self._steps_last,
+            "steps_day": self._steps_day,
             "exercise_start": self._exercise_start,
             "plan_start": self.plan_start,
             "weekly_goal": self.weekly_goal,
@@ -295,8 +302,11 @@ class TreningsloggData:
         weight_sensor: str | None,
         steps_sensor: str | None = None,
         activity_sensor: str | None = None,
+        *,
+        steps_daily: bool = False,
     ) -> CALLBACK_TYPE:
         """Start nattlig nullstilling og lytting på valgte sensorer."""
+        self._steps_daily = steps_daily
         unsubs: list[CALLBACK_TYPE] = [
             async_track_time_change(self.hass, self._async_midnight, hour=0, minute=0, second=5)
         ]
@@ -369,14 +379,23 @@ class TreningsloggData:
 
     @callback
     def _handle_steps_state(self, state: State) -> None:
-        """Tell skritt i dag. Virker både for dagstellere og tellere som bare øker."""
+        """Tell skritt i dag, fra en dagsteller eller en teller som bare øker."""
         if state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
             return
         try:
             value = float(state.state)
         except ValueError:
             return
-        last, self._steps_last = self._steps_last, value
+        today = dt_util.now().date()
+        if self._steps_daily:
+            self._set_daily_steps(value, state, today)
+            return
+        last = self._steps_last
+        if last is not None and last * (1 - STEPS_NOISE_SHARE) <= value < last:
+            # Et lite fall er støy. Behold den høyeste verdien, så skrittene
+            # opp til den ikke telles to ganger.
+            return
+        self._steps_last, self._steps_day = value, today.isoformat()
         if last is None:
             self._store.async_delay_save(self._data_to_save, SAVE_DELAY)
             return
@@ -385,8 +404,23 @@ class TreningsloggData:
             delta = value
         if delta <= 0 or delta > 60000:
             return
-        today = dt_util.now().date().isoformat()
-        self.steps_days[today] = self.steps_days.get(today, 0) + int(delta)
+        key = today.isoformat()
+        self.steps_days[key] = self.steps_days.get(key, 0) + int(delta)
+        self._changed()
+
+    @callback
+    def _set_daily_steps(self, value: float, state: State, today: date) -> None:
+        """Bruk verdien direkte: sensoren viser selv skritt i dag."""
+        key = today.isoformat()
+        # Etter midnatt eller en omstart kan sensoren fortsatt vise gårsdagens tall.
+        if dt_util.as_local(state.last_updated).date() < today or (
+            value == self._steps_last and self._steps_day != key
+        ):
+            return
+        if value < 0:
+            return
+        self._steps_last, self._steps_day = value, key
+        self.steps_days[key] = int(value)
         self._changed()
 
     @callback

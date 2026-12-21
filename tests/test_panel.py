@@ -92,6 +92,7 @@ async def test_snapshot(panel: Panel) -> None:
     assert data["sensors"] == {
         "weight_sensor": None,
         "steps_sensor": None,
+        "steps_daily": None,
         "activity_sensor": None,
     }
     assert "niva_3_p" in data["programs"]
@@ -205,6 +206,22 @@ async def test_set_sensors_reloads(
     hass.states.async_set("sensor.skritt", "350")
     await hass.async_block_till_done()
     assert hass.states.get("sensor.treningslogg_skritt_i_dag").state == "250"
+
+
+async def test_set_steps_daily(hass: HomeAssistant, panel: Panel, entry: MockConfigEntry) -> None:
+    """Valget for dagsteller kan slås på og av i panelet."""
+    await panel.subscribe()
+    assert (await panel.act("set_sensors", steps_sensor="sensor.skritt", steps_daily=True))[
+        "success"
+    ]
+    await hass.async_block_till_done()
+    assert entry.options == {"steps_sensor": "sensor.skritt", "steps_daily": True}
+    hass.states.async_set("sensor.skritt", "350")
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.treningslogg_skritt_i_dag").state == "350"
+    assert (await panel.act("set_sensors", steps_daily=False))["success"]
+    await hass.async_block_till_done()
+    assert entry.options == {"steps_sensor": "sensor.skritt"}
 
 
 async def test_panel_registered(hass: HomeAssistant, entry: MockConfigEntry) -> None:

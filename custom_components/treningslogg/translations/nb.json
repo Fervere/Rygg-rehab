@@ -9,6 +9,7 @@
           "program_type": "Programtype",
           "weight_sensor": "Vektsensor (valgfri)",
           "steps_sensor": "Skrittsensor (valgfri)",
+          "steps_daily": "Skrittsensoren nullstilles hver natt",
           "activity_sensor": "Aktivitetssensor fra klokka (valgfri)"
         },
         "data_description": {
@@ -16,6 +17,7 @@
           "program_type": "Komplett gir en fjerde økt med overkropp og kondisjon. Du kan bytte senere.",
           "weight_sensor": "Hver ny måling fra denne sensoren blir lagt inn i loggen. Du kan også skrive inn vekten selv.",
           "steps_sensor": "For eksempel «Steps sensor» eller «Daily steps» fra klokka eller mobilen. Brukes til skritt i dag.",
+          "steps_daily": "Slå på hvis sensoren starter på 0 hver dag. La den stå av hvis den bare øker til klokka startes på nytt.",
           "activity_sensor": "For eksempel «Activity state» fra Wear OS-klokka. Økter du starter på klokka, teller som aktive minutter."
         }
       }
@@ -95,11 +97,13 @@
         "data": {
           "weight_sensor": "Vektsensor",
           "steps_sensor": "Skrittsensor",
+          "steps_daily": "Skrittsensoren nullstilles hver natt",
           "activity_sensor": "Aktivitetssensor fra klokka"
         },
         "data_description": {
           "weight_sensor": "Hver ny måling legges inn i vektloggen.",
           "steps_sensor": "Teller skritt i dag. Virker både med dagstellere og tellere som bare øker.",
+          "steps_daily": "Slå på hvis sensoren starter på 0 hver dag. La den stå av hvis den bare øker til klokka startes på nytt.",
           "activity_sensor": "Økter på minst 5 minutter teller som aktive minutter."
         }
       }

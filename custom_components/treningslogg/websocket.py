@@ -26,6 +26,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_ACTIVITY_SENSOR,
+    CONF_STEPS_DAILY,
     CONF_STEPS_SENSOR,
     CONF_WEIGHT_SENSOR,
     DOMAIN,
@@ -35,7 +36,7 @@ from .const import (
 )
 from .data import TreningsloggData
 
-SENSOR_KEYS = (CONF_WEIGHT_SENSOR, CONF_STEPS_SENSOR, CONF_ACTIVITY_SENSOR)
+SENSOR_KEYS = (CONF_WEIGHT_SENSOR, CONF_STEPS_SENSOR, CONF_STEPS_DAILY, CONF_ACTIVITY_SENSOR)
 
 
 @callback

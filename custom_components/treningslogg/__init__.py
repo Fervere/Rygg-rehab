@@ -16,6 +16,7 @@ from .const import (
     CONF_ACTIVITY_SENSOR,
     CONF_PROGRAM_TYPE,
     CONF_START_LEVEL,
+    CONF_STEPS_DAILY,
     CONF_STEPS_SENSOR,
     CONF_WEIGHT_SENSOR,
     DOMAIN,
@@ -97,6 +98,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: TreningsloggConfigEntry)
             entry.options.get(CONF_WEIGHT_SENSOR),
             entry.options.get(CONF_STEPS_SENSOR),
             entry.options.get(CONF_ACTIVITY_SENSOR),
+            steps_daily=entry.options.get(CONF_STEPS_DAILY, False),
         )
     )
     await _async_register_panel(hass)
