@@ -118,6 +118,7 @@ Gå med vest først når vanlig gåing går fint. Start med rundt 5 % av kroppsv
 Under **Konfigurer → Velg sensorer** kan du koble til to sensorer:
 
 - **Skrittsensor:** gir skritt i dag og snitt for de siste 7 dagene. Virker både med tellere som nullstilles hver natt («Daily steps») og tellere som bare øker («Steps sensor»).
+- **Skrittsensoren nullstilles hver natt:** slå på dette hvis sensoren starter på 0 hver dag. Da brukes tallet fra klokka direkte, også når klokka melder seg sent på dagen. På noen klokker gjelder det «Steps sensor» også. Se i historikken til sensoren om du er usikker.
 - **Aktivitetssensor:** for eksempel «Activity state» fra en Wear OS-klokke. Når du starter en treningsøkt på klokka, teller tiden som aktive minutter. Økter under 5 minutter telles ikke.
 
 På Wear OS slår du på sensorene i Home Assistant-appen på klokka: **Innstillinger → Sensorer → Daily steps** og **Activity state**.

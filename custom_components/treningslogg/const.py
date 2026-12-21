@@ -27,6 +27,7 @@ CONF_WEIGHT_SENSOR: Final = "weight_sensor"
 CONF_START_LEVEL: Final = "start_level"
 CONF_PROGRAM_TYPE: Final = "program_type"
 CONF_STEPS_SENSOR: Final = "steps_sensor"
+CONF_STEPS_DAILY: Final = "steps_daily"
 CONF_ACTIVITY_SENSOR: Final = "activity_sensor"
 
 # Nivåer

@@ -809,6 +809,8 @@ class TreningsloggPanel extends HTMLElement {
         <h2><ha-icon icon="mdi:access-point"></ha-icon>Sensorer</h2>
         ${field("weight_sensor", "Vektsensor", "Hver ny måling legges inn i vektloggen.", "dl-weight")}
         ${field("steps_sensor", "Skrittsensor", "Gir skritt i dag. Virker med dagstellere og tellere som bare øker.", "dl-steps")}
+        <label class="row"><input type="checkbox" id="s-steps_daily" ${d.sensors.steps_daily ? "checked" : ""}> Skrittsensoren nullstilles hver natt</label>
+        <p class="muted small">Slå på hvis sensoren starter på 0 hver dag. La den stå av hvis den bare øker til klokka startes på nytt.</p>
         ${field("activity_sensor", "Aktivitetssensor fra klokka", "F.eks. «Activity state» fra Wear OS. Økter på minst 5 min teller som aktive minutter.", "dl-activity")}
         ${list("dl-weight", (s) => s.attributes.device_class === "weight")}
         ${list("dl-steps", (s) => /step|skritt/i.test(s.entity_id))}
@@ -991,6 +993,7 @@ class TreningsloggPanel extends HTMLElement {
         await this._call("set_sensors", {
           weight_sensor: (val("s-weight_sensor") || "").trim(),
           steps_sensor: (val("s-steps_sensor") || "").trim(),
+          steps_daily: !!this.shadowRoot.getElementById("s-steps_daily")?.checked,
           activity_sensor: (val("s-activity_sensor") || "").trim(),
         });
         this._toast("Sensorer lagret");

@@ -14,6 +14,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     EntitySelector,
     EntitySelectorConfig,
     SelectOptionDict,
@@ -33,6 +34,7 @@ from .const import (
     CONF_ACTIVITY_SENSOR,
     CONF_PROGRAM_TYPE,
     CONF_START_LEVEL,
+    CONF_STEPS_DAILY,
     CONF_STEPS_SENSOR,
     CONF_WEIGHT_SENSOR,
     DOMAIN,
@@ -67,7 +69,7 @@ PROGRAM_LABELS = {
 }
 
 
-SENSOR_KEYS = (CONF_WEIGHT_SENSOR, CONF_STEPS_SENSOR, CONF_ACTIVITY_SENSOR)
+SENSOR_KEYS = (CONF_WEIGHT_SENSOR, CONF_STEPS_SENSOR, CONF_STEPS_DAILY, CONF_ACTIVITY_SENSOR)
 
 
 def _sensor_schema(current: dict[str, Any]) -> vol.Schema:
@@ -83,6 +85,9 @@ def _sensor_schema(current: dict[str, Any]) -> vol.Schema:
                 CONF_STEPS_SENSOR,
                 description={"suggested_value": current.get(CONF_STEPS_SENSOR)},
             ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+            vol.Optional(
+                CONF_STEPS_DAILY, default=current.get(CONF_STEPS_DAILY, False)
+            ): BooleanSelector(),
             vol.Optional(
                 CONF_ACTIVITY_SENSOR,
                 description={"suggested_value": current.get(CONF_ACTIVITY_SENSOR)},

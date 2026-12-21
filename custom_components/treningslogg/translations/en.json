@@ -9,6 +9,7 @@
           "program_type": "Program type",
           "weight_sensor": "Weight sensor (optional)",
           "steps_sensor": "Steps sensor (optional)",
+          "steps_daily": "Steps sensor resets every night",
           "activity_sensor": "Activity sensor from watch (optional)"
         },
         "data_description": {
@@ -16,6 +17,7 @@
           "program_type": "Complete adds a fourth workout with upper body and cardio. You can switch later.",
           "weight_sensor": "Every new reading from this sensor is added to the log. You can also enter your weight by hand.",
           "steps_sensor": "For example \"Steps sensor\" or \"Daily steps\" from your watch or phone. Used for steps today.",
+          "steps_daily": "Turn on if the sensor starts at 0 every day. Leave off if it only increases until the watch restarts.",
           "activity_sensor": "For example \"Activity state\" from a Wear OS watch. Workouts started on the watch count as active minutes."
         }
       }
@@ -95,11 +97,13 @@
         "data": {
           "weight_sensor": "Weight sensor",
           "steps_sensor": "Steps sensor",
+          "steps_daily": "Steps sensor resets every night",
           "activity_sensor": "Activity sensor from watch"
         },
         "data_description": {
           "weight_sensor": "Every new reading is added to the weight log.",
           "steps_sensor": "Counts steps today. Works with daily counters and counters that only increase.",
+          "steps_daily": "Turn on if the sensor starts at 0 every day. Leave off if it only increases until the watch restarts.",
           "activity_sensor": "Workouts of at least 5 minutes count as active minutes."
         }
       }

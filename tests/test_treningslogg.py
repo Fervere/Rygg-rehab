@@ -871,6 +871,73 @@ async def test_steps_and_watch_activity(
     assert hass.states.get(SKRITT_SNITT).state == "700"
 
 
+async def _setup_steps(hass: HomeAssistant, value: str, **options: bool) -> MockConfigEntry:
+    hass.states.async_set("sensor.klokke_steps", value)
+    entry = MockConfigEntry(
+        domain=DOMAIN, options={"steps_sensor": "sensor.klokke_steps", **options}
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def _steps(hass: HomeAssistant, value: str) -> str:
+    hass.states.async_set("sensor.klokke_steps", value)
+    await hass.async_block_till_done()
+    return hass.states.get(SKRITT).state
+
+
+async def test_steps_small_drop_is_noise(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """Et lite fall i en løpende teller gir ikke doble skritt."""
+    await hass.config.async_set_time_zone("Europe/Oslo")
+    freezer.move_to(dt_util.parse_datetime(MONDAY))
+    await _setup_steps(hass, "0")
+    assert await _steps(hass, "6051") == "6051"
+    assert await _steps(hass, "6040") == "6051"
+    assert await _steps(hass, "6100") == "6100"
+    assert await _steps(hass, "200") == "6300"  # klokka startet på nytt
+
+
+async def test_steps_daily_counter(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """En dagsteller brukes direkte, også når første verdi neste dag er høyere enn i går."""
+    await hass.config.async_set_time_zone("Europe/Oslo")
+    freezer.move_to(dt_util.parse_datetime(MONDAY))
+    entry = await _setup_steps(hass, "1500", steps_daily=True)
+    assert hass.states.get(SKRITT).state == "1500"  # skrittene før oppsettet er med
+    assert await _steps(hass, "2000") == "2000"
+    assert await _steps(hass, "1990") == "1990"
+    assert await _steps(hass, "2000") == "2000"
+
+    await _next_day(hass, freezer)
+    assert hass.states.get(SKRITT).state == "0"
+
+    # Omstart før klokka har meldt seg: gårsdagens tall telles ikke i dag
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    hass.states.async_remove("sensor.klokke_steps")
+    hass.states.async_set("sensor.klokke_steps", "2000")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(SKRITT).state == "0"
+
+    assert await _steps(hass, "5000") == "5000"
+    assert hass.states.get(SKRITT_SNITT).state == "2000"
+
+
+async def test_steps_daily_ignores_old_state(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """Ved oppsett telles ikke et tall sensoren fikk i går."""
+    await hass.config.async_set_time_zone("Europe/Oslo")
+    freezer.move_to(dt_util.parse_datetime(MONDAY))
+    hass.states.async_set("sensor.klokke_steps", "3484")
+    freezer.tick(timedelta(days=1))
+    await _setup_steps(hass, "3484", steps_daily=True)
+    assert hass.states.get(SKRITT).state == "0"
+
+
 async def test_pilates_in_rotation(
     hass: HomeAssistant, setup: MockConfigEntry, freezer: FrozenDateTimeFactory
 ) -> None:
