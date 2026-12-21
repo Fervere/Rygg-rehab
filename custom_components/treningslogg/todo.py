@@ -20,6 +20,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import TreningsloggConfigEntry
 from .const import DOMAIN, LIST_MOBILITY, LIST_SESSION
 from .data import TreningsloggData, format_summary, split_summary
+from .details import details_text
 from .entity import TreningsloggEntity
 
 PARALLEL_UPDATES = 0
@@ -40,6 +41,20 @@ async def async_setup_entry(
             ),
         ]
     )
+
+
+def _describe(key: str, how: str) -> str | None:
+    """Kort tekst først, deretter den utfyllende beskrivelsen for standardøvelser."""
+    parts = [p for p in (how, details_text(key)) if p]
+    return "\n\n".join(parts) or None
+
+
+def _own_text(key: str, description: str) -> str:
+    """Den delen av beskrivelsen du selv har skrevet (uten den utfyllende delen)."""
+    extra = details_text(key)
+    if extra and description.endswith(extra):
+        description = description[: -len(extra)]
+    return description.strip()
 
 
 def _rest_day() -> ServiceValidationError:
@@ -92,7 +107,7 @@ class TreningsloggTodo(TreningsloggEntity, TodoListEntity):
                     if exercise.key in done
                     else TodoItemStatus.NEEDS_ACTION
                 ),
-                description=exercise.how or None,
+                description=_describe(exercise.key, exercise.how),
             )
             for exercise in self.data.list_exercises(self._list)
         ]
@@ -125,8 +140,10 @@ class TreningsloggTodo(TreningsloggEntity, TodoListEntity):
         if item.summary and item.summary != format_summary(current.name, current.dose):
             name, dose = split_summary(item.summary)
             self.data.update_exercise(plan, item.uid, name=name, dose=dose)
-        if (item.description or "") != current.how:
-            self.data.update_exercise(plan, item.uid, how=item.description or "")
+        if (item.description or None) != _describe(current.key, current.how):
+            self.data.update_exercise(
+                plan, item.uid, how=_own_text(current.key, item.description or "")
+            )
         done = item.status == TodoItemStatus.COMPLETED
         if done != (item.uid in self.data.list_done(self._list)):
             self.data.set_item_done(item.uid, done, self._list)

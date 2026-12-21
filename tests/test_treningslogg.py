@@ -365,7 +365,9 @@ async def test_options_add_edit_remove_reset(hass: HomeAssistant, setup: MockCon
     assert result["type"] is FlowResultType.MENU  # tilbake til menyen
     items = await _items(hass)
     assert items[-1]["summary"] == "Monster walk – 3 × 10 steg"
-    assert items[-1]["description"] == "Strikk rundt anklene, gå diagonalt fremover."
+    assert items[-1]["description"].startswith(
+        "Strikk rundt anklene, gå diagonalt fremover.\n\nUtgangsstilling:"
+    )
     assert hass.states.get(TODO).state == "6"
 
     # Legg til i nivå 2 B (vises ikke i dagens liste)
@@ -391,7 +393,7 @@ async def test_options_add_edit_remove_reset(hass: HomeAssistant, setup: MockCon
     )
     items = await _items(hass)
     assert items[-1]["summary"] == "Monster walk – 2 × 12 steg"
-    assert items[-1]["description"] == "Ny forklaring."
+    assert items[-1]["description"].startswith("Ny forklaring.\n\n")
 
     # Fjern
     result = await hass.config_entries.options.async_configure(
@@ -440,7 +442,7 @@ async def test_todo_editing(hass: HomeAssistant, setup: MockConfigEntry) -> None
     )
     items = await _items(hass)
     assert items[-1]["uid"] == "hip_thrust"
-    assert items[-1]["description"] == "Skuldrene på benken."
+    assert items[-1]["description"].startswith("Skuldrene på benken.")
 
     await hass.services.async_call(
         "todo",
@@ -456,7 +458,7 @@ async def test_todo_editing(hass: HomeAssistant, setup: MockConfigEntry) -> None
     )
     items = await _items(hass)
     assert items[-1]["summary"] == "Hip thrust – 4 × 8"
-    assert items[0]["description"] == "Ny tekst."
+    assert items[0]["description"].startswith("Ny tekst.\n\nUtgangsstilling: Ligg på ryggen")
     assert items[0]["summary"] == "Hofteløft – 3 × 10–12"
     assert items[0]["status"] == "needs_action"
 
@@ -882,3 +884,30 @@ async def test_pilates_in_rotation(
     assert plan["mandag"] == "Økt P – Pilates og kontroll"
     assert (await _items(hass))[0]["uid"] == "pust_bekkenvipp"
     assert hass.states.get(NESTE).state == "okt_p"
+
+
+async def test_full_descriptions(hass: HomeAssistant, setup: MockConfigEntry) -> None:
+    """Standardøvelsene har utfyllende beskrivelse, og den blir ikke lagret som egen tekst."""
+    from custom_components.treningslogg.details import DETAILS
+
+    item = (await _items(hass))[0]
+    assert "Utgangsstilling:" in item["description"]
+    assert "1. Stram magen lett" in item["description"]
+    assert "Kjenn det i: Setet og baksiden av lårene." in item["description"]
+
+    # Avhuking i appen sender hele beskrivelsen tilbake. Den egne teksten skal ikke endres.
+    await _check(hass, "hofteloft")
+    assert setup.runtime_data.program("niva_1_a")[0].how.startswith("Ligg på ryggen")
+    assert "Utgangsstilling" not in setup.runtime_data.program("niva_1_a")[0].how
+
+    # Egen øvelse uten standardbeskrivelse får bare sin egen tekst
+    await hass.services.async_call(
+        "todo",
+        "add_item",
+        {ATTR_ENTITY_ID: TODO, "item": "Min øvelse – 2 × 5", "description": "Egen tekst."},
+        blocking=True,
+    )
+    assert (await _items(hass))[-1]["description"] == "Egen tekst."
+    assert all(
+        set(d) >= {"utgang", "steg", "kjenn", "feil", "lettere", "tyngre"} for d in DETAILS.values()
+    )

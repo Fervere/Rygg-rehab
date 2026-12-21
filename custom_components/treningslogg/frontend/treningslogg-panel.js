@@ -290,8 +290,8 @@ class TreningsloggPanel extends HTMLElement {
       .rec .head { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:500; }
       .rec .head ha-icon { --mdc-icon-size:28px; }
       .list { list-style:none; margin:0; padding:0; }
-      .list li { border-bottom:1px solid var(--divider-color, #eee); padding:8px 0; }
-      .list li:last-child { border-bottom:none; }
+      .list > li { border-bottom:1px solid var(--divider-color, #eee); padding:8px 0; }
+      .list > li:last-child { border-bottom:none; }
       .ex { display:flex; align-items:flex-start; gap:10px; }
       .ex input[type=checkbox] { width:22px; height:22px; margin-top:1px; accent-color:var(--primary-color); flex:none; }
       .ex details { flex:1; min-width:0; }
@@ -301,6 +301,16 @@ class TreningsloggPanel extends HTMLElement {
       .ex.done .name { text-decoration:line-through; color:var(--secondary-text-color); }
       .ex .dose { color:var(--secondary-text-color); font-size:13px; }
       .ex .how { font-size:14px; margin-top:6px; color:var(--secondary-text-color); }
+      .ex .more { font-weight:400; font-size:12px; color:var(--primary-color); margin-left:6px; white-space:nowrap; }
+      .ex details[open] .more { display:none; }
+      .howto { margin-top:8px; padding:10px 12px; border-radius:10px; background:rgba(127,127,127,.08); font-size:14px; }
+      .howto .sec { margin:6px 0; }
+      .howto b { font-weight:500; font-size:13px; color:var(--secondary-text-color); }
+      .howto p { margin:2px 0 0; }
+      .howto ol { margin:4px 0 0; padding-left:20px; }
+      .howto li { margin:2px 0; }
+      .howto .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .video { display:inline-block; margin-top:8px; font-size:14px; }
       .stats { display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:10px; }
       .stat { background:rgba(127,127,127,.08); border-radius:10px; padding:10px; }
       .stat .v { font-size:22px; font-weight:500; }
@@ -439,8 +449,25 @@ class TreningsloggPanel extends HTMLElement {
   _exerciseList(items, list) {
     return `<ul class="list">${items.map((e) => `<li><div class="ex ${e.done ? "done" : ""}">
       <input type="checkbox" ${e.done ? "checked" : ""} data-change="check" data-list="${list}" data-key="${esc(e.key)}" aria-label="${esc(e.name)}">
-      <details><summary><div class="name">${esc(e.name)}</div><div class="dose">${esc(e.dose)}</div></summary>
-      ${e.how ? `<div class="how">${esc(e.how)}</div>` : ""}</details></div></li>`).join("")}</ul>`;
+      <details><summary><div class="name">${esc(e.name)} <span class="more">Slik gjør du den</span></div><div class="dose">${esc(e.dose)}</div></summary>
+      ${this._howTo(e)}</details></div></li>`).join("")}</ul>`;
+  }
+
+  _howTo(e) {
+    const d = e.details;
+    let html = e.how ? `<div class="how">${esc(e.how)}</div>` : "";
+    if (d) {
+      html += `<div class="howto">
+        <div class="sec"><b>Utgangsstilling</b><p>${esc(d.utgang)}</p></div>
+        <div class="sec"><b>Utførelse</b><ol>${d.steg.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
+        <div class="sec"><b>Kjenn det i</b><p>${esc(d.kjenn)}</p></div>
+        <div class="sec"><b>Unngå</b><p>${esc(d.feil)}</p></div>
+        <div class="two"><div class="sec"><b>Lettere</b><p>${esc(d.lettere)}</p></div>
+          <div class="sec"><b>Tyngre</b><p>${esc(d.tyngre)}</p></div></div>
+      </div>`;
+    }
+    if (e.video) html += `<a class="video" href="${esc(e.video)}" target="_blank" rel="noopener">Se video av øvelsen (søk på YouTube)</a>`;
+    return html;
   }
 
   // -------------------------------------------------------------- Program

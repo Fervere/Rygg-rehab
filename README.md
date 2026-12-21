@@ -78,6 +78,8 @@ Med komplett program og fire dager får du A, B, C og D hver uke. Ta en ekstra h
 | Hoftehengsel med kosteskaft | 2 × 10 |
 | Gåtur | 20–30 min |
 
+Hver standardøvelse har en fullstendig beskrivelse: utgangsstilling, utførelse steg for steg, hvor du skal kjenne det, hva du bør unngå, en lettere og en tyngre variant, og en lenke til videosøk. Trykk på øvelsen i panelet eller i listen for å se den.
+
 Du kan endre, legge til og fjerne øvelser selv (se [Legge til og endre øvelser](#legge-til-og-endre-øvelser)).
 
 ### Hvor programmene kommer fra

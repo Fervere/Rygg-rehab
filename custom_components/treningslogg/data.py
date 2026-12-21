@@ -76,6 +76,7 @@ from .const import (
     Exercise,
     plan_key,
 )
+from .details import details_for, video_url
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1121,7 +1122,15 @@ class TreningsloggData:
     def _exercise_rows(self, list_kind: str) -> list[dict[str, Any]]:
         done = self.list_done(list_kind)
         return [
-            {"key": e.key, "name": e.name, "dose": e.dose, "how": e.how, "done": e.key in done}
+            {
+                "key": e.key,
+                "name": e.name,
+                "dose": e.dose,
+                "how": e.how,
+                "done": e.key in done,
+                "details": details_for(e.key),
+                "video": video_url(e.key, e.name),
+            }
             for e in self.list_exercises(list_kind)
         ]
 
@@ -1343,5 +1352,5 @@ class TreningsloggData:
             )
 
         return REC_CONTINUE, (
-            "Fortsett som nå. Litt ubehag er greit hvis det har gitt seg til neste dag."
+            "Litt ubehag er greit hvis det har gitt seg til neste dag."
         )
