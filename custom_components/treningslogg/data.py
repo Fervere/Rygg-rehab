@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from bisect import insort
 from datetime import date, datetime, timedelta
 import logging
 from typing import Any
@@ -21,6 +22,7 @@ from homeassistant.core import (
     callback,
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
     async_track_state_change_event,
     async_track_time_change,
@@ -31,11 +33,13 @@ from homeassistant.util.unit_conversion import MassConverter
 
 from .const import (
     CHOICE_REST,
+    DAY_CHOICES,
     DEFAULT_TRAINING_DAYS,
     DEFAULT_WALK_GOAL_MIN,
     DEFAULT_WEEKLY_GOAL,
     DOMAIN,
     EXERCISES,
+    LEVEL_TITLES,
     LEVELS,
     LIST_MOBILITY,
     LIST_SESSION,
@@ -56,6 +60,7 @@ from .const import (
     REGION_STIFFNESS,
     REGIONS,
     SESSION_TITLES,
+    SIGNAL_UPDATED,
     STORAGE_VERSION,
     VARIANT_P,
     VARIANTS,
@@ -73,6 +78,36 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# Loggene panelet kan rette i: navn → attributt, lovlige felt, standardverdier
+LOG_KINDS = {
+    "session": "sessions",
+    "walk": "walks",
+    "checkin": "checkins",
+    "weight": "weights",
+    "activity": "activities",
+}
+LOG_FIELDS = {
+    "session": {"level", "variant", "rating", "note"},
+    "walk": {"minutes", "vest_kg"},
+    "checkin": {"region", "value"},
+    "weight": {"kg"},
+    "activity": {"minutes"},
+}
+LOG_DEFAULTS: dict[str, dict[str, Any]] = {
+    "session": {"level": None, "variant": None, "rating": None, "note": ""},
+    "walk": {"minutes": None, "vest_kg": 0.0},
+    "checkin": {"region": None, "value": None},
+    "weight": {"kg": None},
+    "activity": {"minutes": None, "source": "manuell"},
+}
+LOG_REQUIRED = {
+    "session": ("level",),
+    "walk": ("minutes",),
+    "checkin": ("region", "value"),
+    "weight": ("kg",),
+    "activity": ("minutes",),
+}
 
 SAVE_DELAY = 2
 MAX_LOG_ENTRIES = 3000
@@ -251,6 +286,7 @@ class TreningsloggData:
         self._store.async_delay_save(self._data_to_save, SAVE_DELAY)
         for update_callback in list(self._listeners):
             update_callback()
+        async_dispatcher_send(self.hass, SIGNAL_UPDATED)
 
     @callback
     def async_start(
@@ -987,6 +1023,190 @@ class TreningsloggData:
             if day.isoformat() in self.steps_days
         ]
         return round(sum(values) / len(values)) if values else None
+
+    # ------------------------------------------------------------------
+    # Retting i loggen (brukes av panelet)
+    # ------------------------------------------------------------------
+
+    def _log(self, kind: str) -> list[dict[str, Any]]:
+        if kind not in LOG_KINDS:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="unknown_log",
+                translation_placeholders={"kind": kind},
+            )
+        return getattr(self, LOG_KINDS[kind])
+
+    @staticmethod
+    def _clean_fields(kind: str, fields: dict[str, Any]) -> dict[str, Any]:
+        """Sjekk og gjør om feltene en oppføring kan ha."""
+        clean: dict[str, Any] = {}
+        for key, value in fields.items():
+            if key not in LOG_FIELDS[kind]:
+                continue
+            if key in ("minutes", "value"):
+                value = int(round(float(value)))
+                if key == "value" and not 0 <= value <= 10:
+                    raise ValueError("Verdien må være mellom 0 og 10")
+                if key == "minutes" and not 0 < value <= 600:
+                    raise ValueError("Minutter må være mellom 1 og 600")
+            elif key in ("kg", "vest_kg"):
+                value = round(float(value), 2)
+                if key == "kg" and not WEIGHT_MIN_KG <= value <= WEIGHT_MAX_KG:
+                    raise ValueError("Ugyldig vekt")
+                if key == "vest_kg" and not 0 <= value <= 60:
+                    raise ValueError("Ugyldig vestvekt")
+            elif key == "region" and value not in REGIONS:
+                raise ValueError("Ukjent område")
+            elif key == "rating" and value not in (*RATINGS, None):
+                raise ValueError("Ukjent vurdering")
+            elif key == "level" and value not in LEVELS:
+                raise ValueError("Ukjent nivå")
+            elif key == "variant" and value not in (*VARIANTS, None):
+                raise ValueError("Ukjent økt")
+            elif key == "note":
+                value = str(value).strip()[:255]
+            clean[key] = value
+        return clean
+
+    @callback
+    def add_entry(
+        self, kind: str, fields: dict[str, Any], when: datetime | None = None
+    ) -> dict[str, Any]:
+        """Legg til en oppføring, også tilbake i tid."""
+        log = self._log(kind)
+        entry = {**LOG_DEFAULTS[kind], **self._clean_fields(kind, fields)}
+        missing = [k for k in LOG_REQUIRED[kind] if entry.get(k) is None]
+        if missing:
+            raise ValueError(f"Mangler {', '.join(missing)}")
+        entry["time"] = dt_util.as_utc(when or dt_util.utcnow()).isoformat()
+        if kind == "walk":
+            entry["source"] = "manuell"
+        if kind == "weight":
+            entry["source"] = "manuell"
+        insort(log, entry, key=lambda e: e["time"])
+        self._changed()
+        return entry
+
+    @callback
+    def update_entry(self, kind: str, time: str, fields: dict[str, Any]) -> None:
+        """Rett en oppføring."""
+        for entry in self._log(kind):
+            if entry["time"] == time:
+                entry.update(self._clean_fields(kind, fields))
+                if kind == "session" and time == self._today.get("session_time"):
+                    for key in ("rating", "note"):
+                        if key in entry:
+                            self._today[key] = entry[key]
+                self._changed()
+                return
+        raise ValueError("Fant ikke oppføringen")
+
+    @callback
+    def delete_entry(self, kind: str, time: str) -> None:
+        """Slett en oppføring."""
+        log = self._log(kind)
+        remaining = [e for e in log if e["time"] != time]
+        if len(remaining) == len(log):
+            raise ValueError("Fant ikke oppføringen")
+        log[:] = remaining
+        if kind == "session" and time == self._today.get("session_time"):
+            self._today.update(session_time=None)
+        self._changed()
+
+    # ------------------------------------------------------------------
+    # Alt panelet trenger, i én pakke
+    # ------------------------------------------------------------------
+
+    def _exercise_rows(self, list_kind: str) -> list[dict[str, Any]]:
+        done = self.list_done(list_kind)
+        return [
+            {"key": e.key, "name": e.name, "dose": e.dose, "how": e.how, "done": e.key in done}
+            for e in self.list_exercises(list_kind)
+        ]
+
+    def snapshot(self) -> dict[str, Any]:
+        """Tilstand, statistikk, logg og program for panelet."""
+        self._ensure_today()
+        today = dt_util.now().date()
+        monday = _monday(today)
+        week = []
+        for offset, name in enumerate(WEEKDAY_NAMES):
+            day = monday + timedelta(days=offset)
+            variant = self.variant_for_date(day)
+            week.append(
+                {
+                    "date": day.isoformat(),
+                    "day": name,
+                    "variant": variant,
+                    "title": SESSION_TITLES[self.level][variant] if variant else None,
+                    "today": day == today,
+                }
+            )
+        rec_state, rec_reason = self.recommendation()
+        next_session, next_day = self.next_session()
+        return {
+            "settings": {
+                "level": self.level,
+                "program_type": self.program_type,
+                "pilates": self.pilates,
+                "training_days": self.training_days,
+                "weekly_goal": self.weekly_goal,
+                "walk_goal": self.walk_goal,
+                "vest_kg": self.vest_kg,
+            },
+            "today": {
+                "date": self._today["date"],
+                "choice": self.today_choice,
+                "variant": self.today_variant,
+                "title": self.today_title,
+                "logged": self.logged_today,
+                "rating": self.rating,
+                "note": self.note,
+                "session": self._exercise_rows(LIST_SESSION),
+                "mobility": self._exercise_rows(LIST_MOBILITY),
+                "choices": [CHOICE_REST] + [v.lower() for v in self.active_variants],
+            },
+            "week_plan": week,
+            "next": {"session": next_session, "day": next_day},
+            "recommendation": {"state": rec_state, "reason": rec_reason},
+            "stats": {
+                "sessions_week": self.sessions_this_week,
+                "sessions_total": self.sessions_total,
+                "weekly_goal_reached": self.weekly_goal_reached,
+                "walk_minutes_week": self.walk_minutes_week,
+                "walk_goal_reached": self.walk_goal_reached,
+                "active_minutes_week": self.active_minutes_week,
+                "steps_today": self.steps_today,
+                "steps_avg_7": self.steps_average_7,
+                "latest_weight": self.latest_weight,
+                "weight_change_30": self.weight_change(30),
+                "pain_avg_7": self.pain_average(7),
+                "mobility_streak": self.mobility_streak,
+                "checked_in_today": self.checked_in_today,
+                "latest": {r: self.latest_checkin(r) for r in REGIONS},
+                "walk": self.walk_week_info,
+            },
+            "logs": {
+                "sessions": self.sessions,
+                "walks": self.walks,
+                "checkins": self.checkins,
+                "weights": self.weights,
+                "activities": self.activities,
+                "steps_days": self.steps_days,
+            },
+            "programs": self.programs,
+            "meta": {
+                "levels": LEVELS,
+                "level_titles": LEVEL_TITLES,
+                "session_titles": SESSION_TITLES,
+                "program_types": PROGRAM_TYPES,
+                "program_variants": PROGRAM_VARIANTS,
+                "plans": PLANS,
+                "day_choices": DAY_CHOICES,
+                "ratings": RATINGS,
+            },
+        }
 
     # ------------------------------------------------------------------
     # Fremgang

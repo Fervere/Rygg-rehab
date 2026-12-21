@@ -17,6 +17,10 @@ from typing import Final
 
 DOMAIN: Final = "treningslogg"
 
+SIGNAL_UPDATED: Final = "treningslogg_updated"
+PANEL_URL: Final = "treningslogg"
+PANEL_STATIC_URL: Final = "/treningslogg_static"
+
 STORAGE_VERSION: Final = 1
 
 CONF_WEIGHT_SENSOR: Final = "weight_sensor"
@@ -30,6 +34,11 @@ LEVEL_1: Final = "niva_1"
 LEVEL_2: Final = "niva_2"
 LEVEL_3: Final = "niva_3"
 LEVELS: Final = [LEVEL_1, LEVEL_2, LEVEL_3]
+LEVEL_TITLES: Final = {
+    LEVEL_1: "Nivå 1 – nybegynner",
+    LEVEL_2: "Nivå 2 – videre",
+    LEVEL_3: "Nivå 3 – viderekommen",
+}
 
 # Øktene i hvert nivå. Fordeles på treningsdagene i rekkefølge A, B, C.
 VARIANT_A: Final = "A"

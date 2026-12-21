@@ -12,6 +12,7 @@ Integrasjonen har disse delene:
 - **Gåing med og uten vektvest:** gåturer logges i minutter, med ukemål og råd om vestvekt.
 - **Data fra klokka:** skritt i dag, og økter du starter på klokka teller som aktive minutter.
 - **Vekt:** skriv den inn selv, eller hent den automatisk fra badevekta.
+- **Eget panel i sidemenyen** med alt samlet: dagens økt, program, grafer, historikk og innstillinger.
 - **Ferdig dashbord og påminnelser til mobilen.**
 
 > Dette er et treningsverktøy, ikke medisinsk behandling. Kontakt lege eller legevakt (116 117) ved feber, nummenhet eller kraftsvikt i beina, problemer med vannlating eller avføring, sterke nattesmerter, eller smerter som blir stadig verre.
@@ -85,6 +86,20 @@ Du kan endre, legge til og fjerne øvelser selv (se [Legge til og endre øvelser
 - **Seteøvelser** (hofteløft, clamshell, sidesteg, hip thrust) er med fordi én studie viste mindre ryggplager når de ble lagt til ryggstabilisering. Andre studier fant ingen ekstra effekt. Her er de med fordi du også har plager i hofta.
 - **Copenhagen-øvelsen** for innsiden av hofta trappes opp fra kne (nivå 2) til langt bein (nivå 3), slik trinnvise programmer gjør.
 - **Hoftehengsel, markløft og bæreøvelser** lærer deg å løfte og bære med nøytral rygg i hverdagen.
+
+## Panelet i sidemenyen
+
+Når integrasjonen er satt opp, får du **Treningslogg** i sidemenyen. Panelet har fem faner:
+
+| Fane | Innhold |
+| --- | --- |
+| I dag | Anbefaling, daglig sjekk av korsrygg, hofter og stivhet, dagens økt med avkrysning, vurdering og notat, daglig mobilitet, gåing med vektvest og skritt, og vekt. |
+| Program | Nivå, programtype, pilates, treningsdager og ukemål, planen for uka, og redigering av øvelsene i alle økter (legg til, endre, flytt, slett). |
+| Grafer | Smerte og stivhet (snitt siste 7 dager), vekt, økter og gåing per uke mot målet, skritt per dag, og hvordan øktene har kjentes. Periode 30 dager, 90 dager eller 1 år. |
+| Historikk | Alle økter, gåturer, målinger, vekt og klokkeøkter. Du kan legge til tilbake i tid, rette og slette. Last ned alt som CSV, for eksempel til fysioterapeuten. |
+| Innstillinger | Sensorer for vekt, skritt og aktivitet fra klokka. |
+
+Panelet følger lyst og mørkt tema og fungerer på mobilen.
 
 ## Gåing og vektvest
 
@@ -223,7 +238,7 @@ Har du en vekt som er koblet til Home Assistant, kan du velge den under oppsette
 
 ## Dashbord
 
-I filen [`dashboard/treningslogg-dashboard.yaml`](dashboard/treningslogg-dashboard.yaml) ligger et ferdig dashbord med to faner:
+Panelet dekker det meste. Vil du heller ha kort på et vanlig dashbord, ligger det et ferdig dashbord i filen [`dashboard/treningslogg-dashboard.yaml`](dashboard/treningslogg-dashboard.yaml), med to faner:
 
 - **I dag:** anbefaling, daglig sjekk, dagens økt med vurdering og notat, gåing med vektvest og skritt, og daglig mobilitet.
 - **Plan og fremgang:** nivå, programtype, pilates, ukeplan, ukemål, vekt, grafer for smerte og stivhet, skritt per dag, gåing og økter per uke, og en dagbok over de siste 10 dagene.
