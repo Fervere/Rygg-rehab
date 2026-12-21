@@ -1351,6 +1351,4 @@ class TreningsloggData:
                 "flere reps, lengre hold eller mer motstand."
             )
 
-        return REC_CONTINUE, (
-            "Litt ubehag er greit hvis det har gitt seg til neste dag."
-        )
+        return REC_CONTINUE, ("Litt ubehag er greit hvis det har gitt seg til neste dag.")
